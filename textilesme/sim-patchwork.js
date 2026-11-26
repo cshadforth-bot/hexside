@@ -1,4 +1,4 @@
-// Textilesme patchwork simulator (draft 0.7: patchwork, Upcycle and collection effects). A shared quilt of portrait cards; every card has a fabric
+// Textilesme patchwork simulator (draft 0.9: patchwork, Upcycle over any card, collection effects; SOLO_DAY2=quilt for the draft 0.8 solo day 2). A shared quilt of portrait cards; every card has a fabric
 // on each of its four edges and belongs to a collection; each collection has an effect that fires when one of its cards is sewn or upcycled.
 // Usage: node sim-patchwork.js [games] [seam] [trend] [perfect] [upcycle|off] [effects: all|none|<effect>] [slopes]
 const { CARDS } = require('./data.js');
@@ -33,22 +33,27 @@ function movesFor(g, c) {
   const add = (k, x, y, f, cost) => { const { pts, matched } = scoreAt(g, x, y, orient(c.e, f), g.trend);
     out.push({ k, c, x, y, f, gain: pts + cost, seams: matched, bonus: ef === 'statement' ? matched * STMT : ef === 'finish' ? TIP : ef === 'ripper' ? RIP : ef === 'jumble' && LINEN === 'swap1' ? 1 : 0 }); };
   for (const [x, y] of spots(g)) for (const f of [0, 1]) add('sew', x, y, f, 0);
-  if (OPT.upcycle !== null) for (const [k, t] of g.quilt) if (t.col === c.col) { const [x, y] = k.split(',').map(Number); for (const f of [0, 1]) add('upcycle', x, y, f, OPT.upcycle); }
+  if (OPT.upcycle !== null) for (const [k, t] of g.quilt) if (t.col === c.col || UPCYCLE_ANY) { const [x, y] = k.split(',').map(Number); for (const f of [0, 1]) add('upcycle', x, y, f, OPT.upcycle); }
   return out;
 }
 const bestGain = (g, c) => movesFor(g, c).reduce((b, m) => Math.max(b, m.gain + m.bonus), 0);
-function setCell(g, m) { const k = key(m.x, m.y), old = g.quilt.get(k); g.quilt.set(k, { o: orient(m.c.e, m.f), col: m.c.col, id: m.c.id }); if (g.sewn) g.sewn.add(m.c.id); return old; }
+function setCell(g, m) { const k = key(m.x, m.y), old = g.quilt.get(k); g.quilt.set(k, { o: orient(m.c.e, m.f), col: m.c.col, id: m.c.id }); if (g.sewn) g.sewn.add(m.c.id); g.last = { c: m.c, o: orient(m.c.e, m.f) }; g.lastBy = g.cur; return old; }
 function undo(g, m, old) { const k = key(m.x, m.y); if (old) g.quilt.set(k, old); else g.quilt.delete(k); }
 
-function newDay(g, cards) {
-  g.quilt = new Map(); g.deck = shuffle(cards);
-  const first = g.deck.pop(), fo = orient(first.e, rnd(2) === 1); g.quilt.set(key(0, 0), { o: fo, col: first.col, id: first.id, foundation: true }); if (g.sewn) g.sewn.add(first.id);
+function newDay(g, cards, keep) {
+  g.quilt = new Map(); let first, fo;
+  if (keep) { first = keep.c; fo = keep.o; g.deck = shuffle(cards.filter(c => c !== first)); }
+  else { g.deck = shuffle(cards); first = g.deck.pop(); fo = orient(first.e, rnd(2) === 1); }
+  g.quilt.set(key(0, 0), { o: fo, col: first.col, id: first.id, foundation: true }); if (g.sewn) g.sewn.add(first.id);
   g.trend = fo[0]; g.rail = []; refill(g);
 }
 const railSize = g => g.solo ? 3 : 4;
 // Draft 0.8 solo (SOLO_DAY2=quilt): the oldest Rail card is sold as seen and leaves the game; day 2 is sewn from the cards that reached the day-1 quilt
 // (covered ones included) and nothing is sold on day 2. Without the flag, the draft 0.7 solo: the card leaves the day and all 18 come back for day 2.
 const DAY2_QUILT = process.env.SOLO_DAY2 === 'quilt';
+const UPCYCLE_ANY = process.env.UPCYCLE_SAME !== '1'; // draft 0.9: Upcycle over any card, the Foundation included. UPCYCLE_SAME=1 restores draft 0.8's same-collection rule
+const LAST_STAYS = process.env.LAST_STAYS !== '0'; // draft 0.9: the last card sewn on day 1 stays on the table as day 2's Foundation, as it lies. LAST_STAYS=0 draws day 2's Foundation at random, as drafts 0.5-0.8 did
+const START = process.env.START || 'p2'; // two-player day 2 starts with: p2 (as printed) | other (the player who did not sew the last card)
 function refill(g) { while (g.rail.length < railSize(g) && g.deck.length) g.rail.push(g.deck.pop()); }
 
 // effect values the bot assumes when comparing moves (a heuristic, not the truth)
@@ -93,10 +98,12 @@ function play(opts, skills) {
   const cards = CARDS.map((c, i) => ({ id: i, col: c.collection, e: c.edges.split('') }));
   for (let day = 0; day < 2; day++) {
     const pool = (g.solo && DAY2_QUILT && day === 1) ? cards.filter(c => g.sewn.has(c.id)) : cards;
-    g.sewn = new Set(); newDay(g, pool);
-    let cur = (day === 1 && !g.solo) ? 1 : 0, guard = 0;
+    const keep = (LAST_STAYS && day === 1) ? g.last : null;
+    if (day === 1) g.lastByDay1 = g.lastBy;
+    g.sewn = new Set(); newDay(g, pool, keep);
+    let cur = (day === 1 && !g.solo) ? (START === 'other' ? 1 - g.lastBy : 1) : 0, guard = 0;
     while (g.rail.length && guard++ < 200) {
-      const m = chooseMove(g, skills[cur]); execute(g, cur, m, skills[cur], 0);
+      g.cur = cur; const m = chooseMove(g, skills[cur]); execute(g, cur, m, skills[cur], 0);
       if (g.solo && g.rail.length && !(DAY2_QUILT && day === 1)) g.rail.shift();
       refill(g); if (!g.solo) cur = 1 - cur;
     }
@@ -106,10 +113,11 @@ function play(opts, skills) {
 const SK = { strong: { eps: 0, deny: 0.5 }, casual: { eps: 0.15, deny: 0.5 }, greedy: { eps: 0, deny: 0 } };
 const N = +process.argv[2] || 400, m = a => (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1), pct = (a, q) => a[Math.floor(q * (a.length - 1))];
 function versus(label, s1, s2) {
-  let w = [0, 0], t = 0, sc = [[], []], placed = 0, up = 0, turns = 0; const trig = {};
+  let w = [0, 0], t = 0, sc = [[], []], placed = 0, up = 0, turns = 0, lastWins = 0, lastGames = 0; const trig = {};
   for (let i = 0; i < N; i++) { const g = play({}, [SK[s1], SK[s2]]); const [a, b] = g.pts; if (a > b) w[0]++; else if (b > a) w[1]++; else t++; sc[0].push(a); sc[1].push(b); placed += g.log.placed; up += g.log.upcycled;
+    if (a !== b) { lastGames++; if ((a > b ? 0 : 1) === g.lastByDay1) lastWins++; }
     g.trig.forEach(o => { for (const k in o) trig[k] = (trig[k] || 0) + o[k]; }); }
-  console.log(`${label}: P1 ${(100 * w[0] / N).toFixed(1)}% P2 ${(100 * w[1] / N).toFixed(1)}% tie ${(100 * t / N).toFixed(1)}% | mean ${m(sc[0])}/${m(sc[1])} | sewn ${(placed / N).toFixed(1)} upcycled ${(up / N).toFixed(1)}`);
+  console.log(`${label}: P1 ${(100 * w[0] / N).toFixed(1)}% P2 ${(100 * w[1] / N).toFixed(1)}% tie ${(100 * t / N).toFixed(1)}% | mean ${m(sc[0])}/${m(sc[1])} | sewn ${(placed / N).toFixed(1)} upcycled ${(up / N).toFixed(1)} | day-1 last-card sewer wins ${(100 * lastWins / lastGames).toFixed(1)}%`);
   if (label.startsWith('strong v strong')) console.log('   effects per game:', Object.entries(trig).map(([k, v]) => k + ' ' + (v / N).toFixed(2)).join(', '));
 }
 function solo(label, s) { const sc = []; let up = 0; for (let i = 0; i < N; i++) { const g = play({ solo: true }, [SK[s]]); sc.push(g.pts[0]); up += g.log.upcycled; } sc.sort((a, b) => a - b); console.log(`${label} solo ${s}: mean ${m(sc)} p10 ${pct(sc, .1)} p25 ${pct(sc, .25)} p50 ${pct(sc, .5)} p75 ${pct(sc, .75)} p90 ${pct(sc, .9)} max ${sc[N - 1]} | upcycled ${(up / N).toFixed(1)}`); }
@@ -122,7 +130,9 @@ function slopes() {
   console.log('buttons per trigger (score gap on trigger gap):', Object.keys(sxx).map(k => k + ' ' + (sxy[k] / sxx[k]).toFixed(2)).join(', '));
 }
 console.log('seam', OPT.seam, 'trend', OPT.trend, 'perfect', OPT.perfect, 'upcycle', OPT.upcycle === null ? 'off' : OPT.upcycle, 'effects', OPT.effects);
-if (process.argv[8] === 'slopes') slopes(); else if (process.env.ONLY === 'solo') { solo('', 'strong'); solo('', 'casual'); } else {
+if (process.argv[8] === 'slopes') slopes(); else if (process.env.ONLY === 'solo') { solo('', 'strong'); solo('', 'casual'); }
+else if (process.env.ONLY === 'svs') versus('strong v strong', 'strong', 'strong');
+else if (process.env.ONLY === 'pair') { versus('strong v strong', 'strong', 'strong'); versus('strong(P1) v casual', 'strong', 'casual'); versus('casual(P1) v strong', 'casual', 'strong'); } else {
   versus('strong v strong', 'strong', 'strong'); versus('greedy v greedy', 'greedy', 'greedy');
   versus('strong(P1) v casual', 'strong', 'casual'); versus('casual(P1) v strong', 'casual', 'strong'); versus('strong v greedy', 'strong', 'greedy');
   solo('', 'strong'); solo('', 'casual');

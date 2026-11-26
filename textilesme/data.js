@@ -1,4 +1,4 @@
-// Textilesme card data (draft 0.8, patchwork, Upcycle and effects). Every card is a patch with a fabric on each of its four edges.
+// Textilesme card data (draft 0.9, patchwork, Upcycle and effects). Every card is a patch with a fabric on each of its four edges.
 // edges: 'TBLR' = top, bottom, left, right fabric. Rotating a card 180 degrees swaps top/bottom and left/right.
 // 18 cards x 4 edges = 72 swatches, exactly 12 of each fabric. Every card shows 2 or 3 different fabrics.
 const FABRICS = { D: ['Denim', '#2f6fd0'], W: ['Wool', '#e8643c'], S: ['Silk', '#c2408f'], L: ['Lace', '#ffe9c7'], K: ['Knit', '#3fae6a'], C: ['Canvas', '#f2b632'] };

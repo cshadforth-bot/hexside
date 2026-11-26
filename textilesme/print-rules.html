@@ -5,7 +5,7 @@
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 :root{--ink:#261c33;--muted:#6f6382;--accent:#b8317f;--panel:#efeaf6;--rule:#d8cfe6;--fD:#2f6fd0;--fW:#e8643c;--fS:#c2408f;--fL:#ffe9c7;--fK:#3fae6a;--fC:#f2b632}
 html,body{margin:0;background:#fff;color:var(--ink);font:9.6pt/1.42 Mulish,system-ui,sans-serif}
-.page{width:210mm;height:297mm;padding:12mm 13mm;break-after:page;page-break-after:always;display:flex;flex-direction:column;gap:2.6mm;overflow:hidden}.page>*{flex-shrink:0}
+.page{width:210mm;height:297mm;padding:11mm 13mm;break-after:page;page-break-after:always;display:flex;flex-direction:column;gap:2.3mm;overflow:hidden}.page>*{flex-shrink:0}
 .page:last-child{break-after:auto;page-break-after:auto}
 h1,h2,h3{font-family:Jost,Futura,sans-serif;margin:0}
 h1{font-size:34pt;line-height:.95;text-transform:uppercase;letter-spacing:.01em}
@@ -36,7 +36,7 @@ td{padding:.55mm 1.6mm;border-bottom:.2mm solid var(--rule);vertical-align:middl
   <h1>Textilesme</h1>
   <p>You run a one-bench tailoring studio and nothing you sew is new. Piece a quilt together from other people's old clothes, edge to edge, and match your swatches to score buttons. Remake what you can't use, and let each collection's effect do its trick. Day 2 is sewn from the same clothes, unpicked and remade.</p>
   <div class="thread"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="facts"><span class="d">Draft 0.8</span><span>1-2 tailors</span><span>20 minutes</span><span>18 cards</span><span>Ages 10+</span></div>
+  <div class="facts"><span class="d">Draft 0.9</span><span>1-2 tailors</span><span>20 minutes</span><span>18 cards</span><span>Ages 10+</span></div>
 
   <h2>Every card is a patch, and a garment</h2>
   <p>Each card is a garment cut into four patches: a <b>swatch</b> on its top, bottom, left and right edges. The garment in the middle is drawn from the same four fabrics, so you can read the edges off the picture. There are 72 swatches, 12 of each fabric. Every garment also belongs to a <b>collection</b>, named under its title. All three garments in a collection share one <b>effect</b>, printed on the card and listed on page 2.</p>
@@ -48,7 +48,7 @@ td{padding:.55mm 1.6mm;border-bottom:.2mm solid var(--rule);vertical-align:middl
   <h2>Your turn: take one Rail card and do one thing with it</h2>
   <div class="ex2">
     <div><b>Sew</b> it onto the quilt. Lay it next to the cards already there, edge to edge, in a square grid. Cards stay upright, but you may turn one 180 degrees. It must touch at least one card.</div>
-    <div><b>Upcycle</b> it. Sew it <b>over</b> a card on the quilt from the <b>same collection</b>. The covered card is unpicked and out for the day. Score the new card's seams there as for a sew, then <b>pay 1 button</b>. A card that covers another can be covered in turn.</div>
+    <div><b>Upcycle</b> it. Sew it <b>over</b> any card on the quilt, the Foundation included. The covered card is unpicked and out for the day. Score the new card's seams there as for a sew, then <b>pay 1 button</b>. A card that covers another can be covered in turn.</div>
   </div>
   <p>Then refill the Rail. Scoring is the same either way:</p>
   <div class="turn">
@@ -61,11 +61,11 @@ td{padding:.55mm 1.6mm;border-bottom:.2mm solid var(--rule);vertical-align:middl
 
   <h2>Examples</h2>
   <p><b>Sew.</b> The Trend is Silk. Your card's left edge (Wool) meets a Wool edge: 2 buttons. Its top edge (Silk) meets a Silk edge: 2, plus 1 for the Trend. Both match, so it is a perfect fit: +2. That turn scores 7.</p>
-  <p><b>Upcycle.</b> You sew the Kimono (Tops) over a Pocket Tee (Tops) whose seams were poor. Its edges match two of the Tee's old neighbours: 2 + 2, perfect fit +2, minus 1 for the remake: 5 buttons, then the Tops effect fires.</p>
+  <p><b>Upcycle.</b> You sew the Kimono over a Hankie whose seams were poor. Its edges match two of the Hankie's old neighbours: 2 + 2, perfect fit +2, minus 1 for the remake: 5 buttons, then the Tops effect fires.</p>
 
   <h2>Two days, and nothing is wasted</h2>
-  <p>A day ends when the deck and the Rail are empty. <b>Unpicking:</b> take the whole quilt apart, covered cards included, and shuffle those cards together: they are day 2's deck. With two tailors that is all 18. Your buttons stay banked. Day 2 is played with the same clothes, remade: a new Foundation, a new Trend, a new Rail. <b>Player 2 starts day 2.</b></p>
-  <div class="box"><b>Score.</b> Buttons from both days. Most buttons wins. A tie is a shared win.</div>
+  <p>A day ends when the deck and the Rail are empty. <b>Unpicking:</b> the last card sewn stays on the table as it lies: it is day 2's <b>Foundation</b>, and its top edge the new <b>Trend</b>. Take the rest of the quilt apart, covered cards included, and shuffle those cards: they are day 2's deck. Your buttons stay banked. Deal a new Rail. <b>Player 2 starts day 2.</b></p>
+  <div class="box"><b>Score.</b> Buttons from both days. Most buttons wins. A tie is a shared win. Keep the running count on the Buttons tracker cards, a pair each, or on paper.</div>
 </section>
 
 <section class="page">
@@ -73,9 +73,9 @@ td{padding:.55mm 1.6mm;border-bottom:.2mm solid var(--rule);vertical-align:middl
   <table id="effects"><thead><tr><th>Collection</th><th>Garments</th><th>Effect</th></tr></thead><tbody></tbody></table>
 
   <h2>Solo</h2>
-  <p>Use a Rail of 3. After each of your turns the oldest Rail card is <b>sold as seen</b>: turn it face down on a sold pile. It is gone for the game. Day 2 is sewn from the cards you unpicked, and nothing is sold on day 2: refill the Rail and play until every card is on the quilt. Score as above. A typical game scores around 85.</p>
-  <div class="ladder"><div><b>0-70</b>Patcher</div><div><b>71-81</b>Seamstress</div><div><b>82-90</b>Designer</div><div><b>91+</b>Couturier</div></div>
-  <p class="small">Solo ranks are provisional: set from simulated bots. The first game at a table scored 104.</p>
+  <p>Use a Rail of 3. After each of your turns the oldest Rail card is <b>sold as seen</b>: turn it face down on a sold pile. It is gone for the game. Day 2 is sewn from the cards you unpicked, and nothing is sold on day 2: refill the Rail and play until every card is on the quilt. Score as above. A typical game scores around 92.</p>
+  <div class="ladder"><div><b>0-75</b>Patcher</div><div><b>76-88</b>Seamstress</div><div><b>89-99</b>Designer</div><div><b>100+</b>Couturier</div></div>
+  <p class="small">Solo ranks are provisional: set from simulated bots. The first game at a table, before Upcycle could cover any card, scored 104.</p>
 
   <h2>The 18 patches</h2>
   <table id="garments"><thead><tr><th>#</th><th>Garment</th><th>Collection</th><th>Top</th><th>Bottom</th><th>Left</th><th>Right</th></tr></thead><tbody></tbody></table>
