@@ -1,0 +1,13 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Textilesme, one card</title>
+<link rel="stylesheet" href="card.css">
+<style>html,body{margin:0;padding:0;background:transparent}.c{box-shadow:none}</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg><div id="g"></div>
+<script src="data.js"></script><script src="render.js"></script><script>
+// one-card.html?i=N renders card N (1-18) alone at 252 x 352 px for a headless-Chrome screenshot; ?i=back renders the back.
+TX.installDefs(document.getElementById('defs'));
+const q=new URLSearchParams(location.search).get('i')||'1';
+document.getElementById('g').innerHTML=q==='back'?TX.backHTML():TX.cardHTML(CARDS[+q-1],+q-1);
+// Fit check: data-fit = the effect box's height and the room left for the art (the art SVG is 160 px tall).
+document.fonts.ready.then(()=>{const e=document.querySelector('.e'),a=document.querySelector('.art');
+document.documentElement.setAttribute('data-fit',e?`e=${Math.round(e.getBoundingClientRect().height)} art=${Math.round(a.getBoundingClientRect().height)}`:'back')});
+</script></body></html>
