@@ -1,0 +1,12 @@
+/* A4 portrait, 3x3 poker-size cards (63 x 88 mm) with crop marks. The cards are live HTML scaled from 252 x 352 px, so the type stays vector in the PDF. */
+@page{size:A4;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;background:#fff}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;break-after:page;page-break-after:always}
+.page:last-child{break-after:auto;page-break-after:auto}
+.grid{position:absolute;left:10.5mm;top:16.5mm;width:189mm;height:264mm;display:grid;grid-template-columns:repeat(3,63mm);grid-template-rows:repeat(3,88mm)}
+.cell{width:63mm;height:88mm;overflow:hidden;position:relative}
+.cell .c{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(.94488);box-shadow:none}
+.mk{position:absolute;background:#000}
+.mk.h{height:.2mm;width:4mm}.mk.v{width:.2mm;height:4mm}
+.lbl{position:absolute;left:0;right:0;bottom:6mm;text-align:center;font:8pt system-ui;color:#000}

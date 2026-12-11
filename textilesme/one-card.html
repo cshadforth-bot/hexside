@@ -5,9 +5,11 @@
 <script src="data.js"></script><script src="render.js"></script><script>
 // one-card.html?i=N renders card N (1-18) alone at 252 x 352 px for a headless-Chrome screenshot; ?i=back renders the back.
 TX.installDefs(document.getElementById('defs'));
-const q=new URLSearchParams(location.search).get('i')||'1';
-document.getElementById('g').innerHTML=q==='back'?TX.backHTML():TX.cardHTML(CARDS[+q-1],+q-1);
+const P=new URLSearchParams(location.search),q=P.get('i')||'1',o=P.get('o');
+// ?o=N renders Order Book card N (1-6); ?o=back its back; ?o=rules the how-it-works card.
+document.getElementById('g').innerHTML=o?(o==='back'?TX.orderBackHTML():o==='rules'?TX.orderRulesHTML():TX.orderHTML(ORDERS[+o-1],+o-1)):q==='back'?TX.backHTML():TX.cardHTML(CARDS[+q-1],+q-1);
 // Fit check: data-fit = the effect box's height and the room left for the art (the art SVG is 160 px tall).
-document.fonts.ready.then(()=>{const e=document.querySelector('.e'),a=document.querySelector('.art');
-document.documentElement.setAttribute('data-fit',e?`e=${Math.round(e.getBoundingClientRect().height)} art=${Math.round(a.getBoundingClientRect().height)}`:'back')});
+document.fonts.ready.then(()=>{const e=document.querySelector('.e'),a=document.querySelector('.art'),c=document.querySelector('.c'),pat=document.querySelector('.opat svg'),body=document.querySelector('.orbody');
+const over=c?Math.round(c.scrollHeight-c.clientHeight):0; // >0 means the card's content overflows its 352 px
+document.documentElement.setAttribute('data-fit',e?`e=${Math.round(e.getBoundingClientRect().height)} art=${Math.round(a.getBoundingClientRect().height)}`:pat?`pat=${Math.round(pat.getBoundingClientRect().height)} over=${over}`:body?`body=${Math.round(body.scrollHeight)}/${Math.round(body.clientHeight)} over=${over}`:'back')});
 </script></body></html>

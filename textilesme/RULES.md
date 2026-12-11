@@ -52,12 +52,44 @@ banked. Deal a new Rail and play day 2 the same way. A New season Trend ends wit
 Rail of 3. After each of your turns the oldest Rail card is **sold as seen**: face down on a sold pile, gone for the game. Day 2 is sewn from
 the cards you unpicked, and nothing is sold on day 2: refill the Rail and play until every card is on the quilt. Poach takes 1 button in solo,
 and Sold out lets you choose which Rail card is sold this turn instead of the oldest. Provisional ranks:
-0–75 Patcher · 76–88 Seamstress · 89–99 Designer · 100+ Couturier. (Draft 0.7 said the card *goes cold and leaves the day*, with all 18
+0–71 Patcher · 72–82 Seamstress · 83–93 Designer · 94+ Couturier (re-based 10 December 2026, see the correction below). (Draft 0.7 said the card *goes cold and leaves the day*, with all 18
 back for day 2, and that you play 9 cards a day. Rummage and Second pair of hands add cards without one leaving, so the first table game
 played 11 a day. Both words came from the coffee games and were dropped after that game.)
 
 **Keeping count:** the Buttons tracker cards (`trackers/`, `pdf/textilesme-buttons.pdf`): a track and a cover, a pair each tailor, no clips or coins.
 Otherwise paper and the score log.
+
+## Expansion: The Order Book (draft 0.1, 10 December 2026; 6 order cards + a how-to card, `print-orders.html`, `pdf/textilesme-order-book.pdf`)
+Six **orders** from the studio's clients, each a pattern to make on the quilt and a price in buttons. Three lie face up beside the Rail each day.
+**Setup.** Shuffle the six. Three face up for day 1. At Unpicking, turn any unclaimed orders face down and lay out the other three for day 2.
+**Claiming.** When a card you lay, sewn or upcycled, makes an order's pattern on the quilt **where it was not before**, take the order card: its
+buttons are yours, on top of the card's seams and effect. One card can claim two orders at once. A rotation by Seam ripper claims nothing.
+**Reading the quilt.** A line is a row or column of cards touching edge to edge, the Foundation counted. A seam is two touching edges in the same
+fabric. A block is a square of four cards. Covering a card in a line of four does not make the line again, so the Runner cannot be claimed by
+Upcycle; a block whose last seam you fix by Upcycle is made by that Upcycle.
+
+| Order | The pattern | Buttons |
+|---|---|---|
+| **The Runner** | The card you lay makes a straight line of four cards. | 3 |
+| **The Bolt** | The card you lay makes a straight line of five cards. | 4 |
+| **The Perfect Block** | The card you lay completes a block of four whose four inner seams all match. | 5 |
+| **The Long Seam** | The card you lay is one of three in a line, joined by two seams in the same fabric. | 4 |
+| **The Mix** | The card you lay makes seams in two different fabrics. | 3 |
+| **The Nine-Patch** | The card you lay completes a block of nine cards, three by three. | 6 |
+
+**Solo.** The same: three orders a day, claimed into your score. Add 18 to each rank.
+
+**Where the six came from.** Ten candidate patterns were simmed (`ORDERS=code,…`, codes line4 line5 block4 perfect4 longseam run3 trend2 corner3
+square9 twofab). Three were dead: two seams in the Trend at once (trend2) and a card touching three others (corner3) were claimed in under 10% of
+games even with nothing else to chase, and a nine-patch (square9) in about a quarter. Two were trivial: three in a row with two seams of any fabric
+(run3) is claimed on play 2 or 3 and any block of four (block4) by play 6. The six kept run from a certainty that is really a race (the Runner, 100%,
+about play 4) through the puzzles (Long Seam, Perfect Block, the Mix, 80 to 90%, around play 8) to a long shot (the Nine-Patch, about half the
+days it is out, play 13), priced 3 to 6 by how often and how late they are claimed.
+**What the sim says (draft 1.0 + the Order Book, `ORDERS=default OSPLIT=half`, 600 games):** Three orders a day change about a quarter of a strong bot’s moves (23%, against the same bot’s pick with no order out). About 4.3 of the six are claimed a game, 17% of them by Upcycle, worth about 8 buttons a player on means of 68 against 61 without; seats 50 / 46 with 4% ties over 600 games (48 / 49 over 1,000). A strong bot beats a casual one 73% (78% without: a claim can fall to whoever the Rail favours) and a greedy one 55% to 41% (54 / 42 without). Claimed when out: the Runner 100% (about play 6 of the day), the Mix 86%, the Perfect Block 77%, the Long Seam 76%, the Bolt 70% (play 9), the Nine-Patch 20% (play 12); in solo the Nine-Patch is a block of six, because a solo quilt has about 8 cells a day and a 3×3 was claimed in 7% of games. Solo (400 games): a strong bot makes 104 grabbing and 106 building toward its orders (p10 92–96, p90 116–117), against 87 without; the casual bot 92–96 against 78; about 20 of the lift is order buttons, so add 18 to each rank (0–89 Patcher, 90–100 Seamstress, 101–111 Designer, 112+ Couturier). In solo the orders change a sixth of a grabbing bot’s moves and a third of a building one’s; building helps in solo because nobody shares the Rail.
+A bot that builds toward an order it could claim next turn (`PLAN=0.4`) loses to one that only grabs and denies, 38 / 59 and 40 / 60 by seat: with a shared Rail,
+laying the third card of a line hands the Runner to your rival, so the orders are a game of timing and denial more than of building. Layouts tried:
+three a day with unclaimed orders turned over (kept, simplest), unclaimed orders staying out for day 2, and all six out from the start; the last two
+claim the Nine-Patch a little more and tilt nothing. Not table-tested.
 
 ## What the simulator says (`node sim-patchwork.js 400 2 1 2 -1 all run 2 2 swap1 3`)
 Strong bots, P1 / P2 / tie 47 / 50 / 3.5%; each player makes about 67 buttons and the seats average the same. Each effect fires about 5.5 times a
@@ -91,3 +123,10 @@ ranks stand. Not yet played.
 Not tested: how long a game takes with real people; whether the effect strength matters more than the seams; whether the
 edge set is fair to the player who sews first on a particular Foundation.
 (Earlier drafts built garments in recipe order and were close to Pour Decisions. Draft 0.4 is kept in `archive-stack/`.)
+
+**Correction, 10 December 2026 (found while building the Order Book):** since draft 0.7 the bots' look-ahead recorded every move it *weighed* as sewn
+(setCell added the card to the day's sewn set), so cards Sold out or sold as seen on day 1 came back on day 2, in two-player for every card and in
+solo for the New season cards. With the fix (`place()` for the look-ahead), 1,000 strong-v-strong games split 48 / 48 with 4% ties and 61 buttons each
+(not 64) in about 30 plays with 9 Upcycles; 2.4 cards are Sold out and stay sold. A strong bot still beats a casual one 78% (81 / 76 by seat) and a
+greedy one 54% to 42%. Solo: strong bot 87 (p10 77, p50 86, p90 97), casual 78, so the ranks come down by four: 0–71 Patcher · 72–82 Seamstress · 83–93 Designer · 94+ Couturier.
+Effects fire about the same as before (each about 3.4 a game; Sold out 2.6 and New season 2.0, their cards being the ones binned). The Order Book's figures above are all from the fixed simulator.

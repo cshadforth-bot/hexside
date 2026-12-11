@@ -25,4 +25,14 @@ const CARD_EFFECTS = ['Second pair of hands', 'New season', 'Finishing touch', '
   'Second pair of hands', 'Rummage', 'Statement piece', 'Seam ripper', 'Remnant sale', 'Rummage', 'Statement piece', 'Remnant sale', 'Poach'];
 const collectionOf = name => Object.keys(COLLECTIONS).find(k => COLLECTIONS[k].includes(name));
 const CARDS = NAMES.map((name, i) => ({ name, collection: collectionOf(name), effect: [CARD_EFFECTS[i], EFFECTS[CARD_EFFECTS[i]]], edges: EDGES[i], top: EDGES[i][0], bottom: EDGES[i][1], left: EDGES[i][2], right: EDGES[i][3] }));
-if (typeof module !== 'undefined') module.exports = { FABRICS, COLLECTIONS, EFFECTS, CARD_EFFECTS, CARDS };
+// THE ORDER BOOK (expansion): six order cards, three out a day. pat = rows of the pattern (X a card, * the card you lay, . empty);
+// seams = joins to mark on the picture, [[row,col],[row,col],fabric|'trend'|null]; v = buttons. code matches the simulator's ORDER_DEF.
+const ORDERS = [
+  { code: 'line4', name: 'The Runner', client: 'A table runner for the Harvest supper', v: 3, text: 'The card you lay makes a straight line of four cards.', pat: ['XXX*'], legend: 'cards touching edge to edge' },
+  { code: 'line5', name: 'The Bolt', client: 'A bolt of patchwork for the market stall', v: 4, text: 'The card you lay makes a straight line of five cards.', pat: ['XXXX*'], legend: 'cards touching edge to edge' },
+  { code: 'perfect4', name: 'The Perfect Block', client: 'A cot quilt for the Pryces\u2019 new baby', v: 5, text: 'The card you lay completes a block of four whose four inner seams all match.', pat: ['XX', 'X*'], seams: [[[0, 0], [0, 1], 'W'], [[1, 0], [1, 1], 'D'], [[0, 0], [1, 0], 'S'], [[0, 1], [1, 1], 'K']], legend: 'every inner seam matches' },
+  { code: 'longseam', name: 'The Long Seam', client: 'A bench cushion for the bandstand', v: 4, text: 'The card you lay is one of three in a line, joined by two seams in the same fabric.', pat: ['XX*'], seams: [[[0, 0], [0, 1], 'W'], [[0, 1], [0, 2], 'W']], legend: 'both seams in one fabric' },
+  { code: 'twofab', name: 'The Mix', client: 'A two-tone throw for the vicarage', v: 3, text: 'The card you lay makes seams in two different fabrics.', pat: ['.X.', 'X*.'], seams: [[[0, 1], [1, 1], 'D'], [[1, 0], [1, 1], 'W']], legend: 'two seams, two fabrics' },
+  { code: 'square9', name: 'The Nine-Patch', client: 'A nine-patch for the village raffle', v: 6, text: 'The card you lay completes a block of nine cards, three by three. Solo: a block of six.', pat: ['XXX', 'X*X', 'XXX'], legend: 'cards touching edge to edge' },
+];
+if (typeof module !== 'undefined') module.exports = { FABRICS, COLLECTIONS, EFFECTS, CARD_EFFECTS, CARDS, ORDERS };

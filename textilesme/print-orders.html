@@ -1,0 +1,11 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Textilesme, The Order Book, print sheet</title>
+<link rel="stylesheet" href="card.css"><link rel="stylesheet" href="print-sheet.css"></head><body>
+<svg width="0" height="0" style="position:absolute"><defs id="defs"></defs></svg><div id="pages"></div>
+<script src="data.js"></script><script src="render.js"></script><script src="print-sheet.js"></script><script>
+// The Order Book: six order cards and the how-it-works card on one sheet, their backs on the next.
+TX.installDefs(document.getElementById('defs'));
+const items=[...ORDERS.map((o,i)=>({o,i})),{rules:true}];
+document.getElementById('pages').innerHTML=
+  sheet(items,it=>it.rules?TX.orderRulesHTML():TX.orderHTML(it.o,it.i),null,'Textilesme, The Order Book: six orders and the how-to card. Print double-sided, flip on long edge. Cut on the crop marks.')+
+  sheet(items,null,()=>TX.orderBackHTML(),'Textilesme, The Order Book: backs');
+</script></body></html>
